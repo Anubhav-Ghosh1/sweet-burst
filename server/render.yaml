@@ -1,0 +1,24 @@
+# Render Blueprint for the Sweet Burst API (free web service).
+# In Render: New > Blueprint > pick this repo > set "Blueprint Path" to `server/render.yaml`.
+# Render will prompt for MONGODB_URI (sync: false = you paste it in the dashboard, never committed).
+services:
+  - type: web
+    name: sweet-burst-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: "22"
+      - key: MONGODB_URI
+        sync: false
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: APP_KEY
+        sync: false

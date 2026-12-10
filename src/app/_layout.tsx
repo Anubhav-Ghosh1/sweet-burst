@@ -1,0 +1,76 @@
+import '../../global.css';
+
+import { Stack } from 'expo-router';
+import * as SplashScreen from 'expo-splash-screen';
+import { StatusBar } from 'expo-status-bar';
+import { useEffect, useRef } from 'react';
+import { AppState, View } from 'react-native';
+import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { SafeAreaProvider } from 'react-native-safe-area-context';
+
+import { initAds } from '@/ads';
+import { syncOnLaunch } from '@/api/client';
+import { preloadSfx, setMusicEnabled } from '@/audio/sfx';
+import { useGameStore, useHasHydrated } from '@/store/useGameStore';
+import { colors } from '@/theme';
+
+SplashScreen.preventAutoHideAsync().catch(() => {});
+
+export default function RootLayout() {
+  const hydrated = useHasHydrated();
+  const musicOn = useGameStore((s) => s.settings.music);
+  const booted = useRef(false);
+
+  // One-time boot once the save is loaded.
+  useEffect(() => {
+    if (!hydrated || booted.current) return;
+    booted.current = true;
+    SplashScreen.hideAsync().catch(() => {});
+    useGameStore.getState().refreshLives();
+    preloadSfx();
+    initAds().catch(() => {});
+    syncOnLaunch().catch(() => {});
+  }, [hydrated]);
+
+  // Music follows the setting, and pauses in background.
+  useEffect(() => {
+    if (!hydrated) return;
+    setMusicEnabled(musicOn);
+    const sub = AppState.addEventListener('change', (st) => {
+      setMusicEnabled(st === 'active' && useGameStore.getState().settings.music);
+      if (st === 'active') useGameStore.getState().refreshLives();
+    });
+    return () => sub.remove();
+  }, [hydrated, musicOn]);
+
+  // Life regeneration tick.
+  useEffect(() => {
+    const id = setInterval(() => useGameStore.getState().refreshLives(), 15_000);
+    return () => clearInterval(id);
+  }, []);
+
+  return (
+    <GestureHandlerRootView style={{ flex: 1 }}>
+      <SafeAreaProvider>
+        <StatusBar style="light" />
+        <View style={{ flex: 1, backgroundColor: colors.deep }}>
+          {hydrated && (
+            <Stack
+              screenOptions={{
+                headerShown: false,
+                animation: 'slide_from_right',
+                contentStyle: { backgroundColor: colors.deep },
+                gestureEnabled: true,
+              }}
+            >
+              <Stack.Screen name="index" options={{ animation: 'fade' }} />
+              <Stack.Screen name="map" options={{ animation: 'fade' }} />
+              <Stack.Screen name="settings" options={{ animation: 'slide_from_bottom' }} />
+              <Stack.Screen name="daily" options={{ animation: 'slide_from_bottom' }} />
+            </Stack>
+          )}
+        </View>
+      </SafeAreaProvider>
+    </GestureHandlerRootView>
+  );
+}

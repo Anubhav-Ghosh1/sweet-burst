@@ -1,0 +1,69 @@
+# Builds an UNSIGNED iOS Simulator .app for free on a macOS runner.
+# It runs only in the iOS Simulator (Xcode on a Mac): `xcrun simctl install booted SweetBurst.app`.
+# Installing on a real iPhone ALWAYS needs Apple code signing (free Apple ID 7-day sideload via Xcode,
+# or the $99/yr Apple Developer Program). See README "iOS".
+name: iOS Simulator build
+
+on:
+  workflow_dispatch:
+  push:
+    tags: ['v*']
+
+concurrency:
+  group: ios-sim-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Simulator .app
+    runs-on: macos-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install JS dependencies
+        run: npm ci
+
+      - name: Generate native iOS project (CNG) + CocoaPods
+        run: npx expo prebuild --platform ios --clean
+
+      - name: Build for iOS Simulator (no code signing)
+        run: |
+          WORKSPACE=$(ls -d ios/*.xcworkspace | head -n1)
+          SCHEME=$(basename "$WORKSPACE" .xcworkspace)
+          echo "Workspace: $WORKSPACE  Scheme: $SCHEME"
+          set -o pipefail
+          xcodebuild \
+            -workspace "$WORKSPACE" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build | tee xcodebuild.log | grep -E "error:|warning: unable|BUILD (SUCCEEDED|FAILED)" || true
+          grep -q "BUILD SUCCEEDED" xcodebuild.log
+
+      - name: Zip .app
+        run: |
+          APP=$(ls -d build/Build/Products/Release-iphonesimulator/*.app | head -n1)
+          mkdir -p dist
+          ditto -c -k --sequesterRsrc --keepParent "$APP" dist/sweet-burst-ios-simulator.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: sweet-burst-ios-simulator
+          path: dist/sweet-burst-ios-simulator.zip
+          retention-days: 14
+
+      - name: Upload build log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: xcodebuild-log
+          path: xcodebuild.log
