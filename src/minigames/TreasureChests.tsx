@@ -90,7 +90,7 @@ function Chest({
           {open ? (
             <Animated.View entering={ZoomIn.springify()} style={{ alignItems: 'center' }}>
               <Text style={{ fontSize: size * 0.38 }}>{prizeEmoji(prize)}</Text>
-              <Text numberOfLines={2} style={{ fontSize: 11, fontWeight: '900', color: '#6B2E00', textAlign: 'center', paddingHorizontal: 4 }}>
+              <Text numberOfLines={2} style={{ fontSize: 11, fontFamily: 'Fredoka_700Bold', color: '#6B2E00', textAlign: 'center', paddingHorizontal: 4 }}>
                 {prizeLabel(prize)}
               </Text>
             </Animated.View>
@@ -151,7 +151,7 @@ function ChestRound({ onFinish }: { onFinish: (won: Prize[]) => void }) {
 
   return (
     <View className="flex-1 items-center justify-center">
-      <Text className="mb-8 text-center text-2xl font-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
+      <Text className="mb-8 text-center text-2xl font-candy-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
         {phase === 'shuffling' ? 'Shuffling…' : phase === 'pick' ? (opened.length ? 'Pick another chest!' : 'Pick a chest!') : phase === 'done' ? 'Here’s what you missed' : 'Nice!'}
       </Text>
       <View style={{ flexDirection: 'row' }}>

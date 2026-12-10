@@ -49,7 +49,7 @@ function BouncyLetter({ ch, delay, size, color }: { ch: string; delay: number; s
       style={[
         {
           fontSize: size,
-          fontWeight: '900',
+          fontFamily: 'Fredoka_700Bold',
           color,
           textShadowColor: '#A3195C',
           textShadowOffset: { width: 0, height: 5 },
@@ -83,7 +83,7 @@ function Logo() {
         <BouncyWord word="Burst" baseDelay={550} size={76} color="#FFC83D" />
       </View>
       <View className="mt-1 rounded-full bg-candy-deep/60 px-4 py-1">
-        <Text className="text-sm font-extrabold tracking-widest text-white">MATCH · POP · CELEBRATE</Text>
+        <Text className="text-sm font-candy-black tracking-widest text-white">MATCH · POP · CELEBRATE</Text>
       </View>
     </Animated.View>
   );
@@ -99,10 +99,10 @@ function MenuTile({ emoji, label, onPress, badge }: { emoji: string; label: stri
       className="m-1.5 w-[44%] items-center rounded-3xl border-[3px] border-white bg-white/25 py-3 active:opacity-80"
     >
       <Text style={{ fontSize: 34 }}>{emoji}</Text>
-      <Text className="mt-1 text-base font-black text-white">{label}</Text>
+      <Text className="mt-1 text-base font-candy-black text-white">{label}</Text>
       {badge && (
         <View className="absolute -right-1 -top-1 h-6 w-6 items-center justify-center rounded-full border-2 border-white bg-candy-red">
-          <Text className="text-xs font-black text-white">!</Text>
+          <Text className="text-xs font-candy-black text-white">!</Text>
         </View>
       )}
     </Pressable>

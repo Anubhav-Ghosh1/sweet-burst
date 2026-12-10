@@ -48,7 +48,7 @@ export function GameModal({ visible, title, children, onClose }: GameModalProps)
                   style={{
                     color: 'white',
                     fontSize: 26,
-                    fontWeight: '900',
+                    fontFamily: 'Fredoka_700Bold',
                     textShadowColor: 'rgba(120,0,60,0.6)',
                     textShadowOffset: { width: 0, height: 3 },
                     textShadowRadius: 0,
@@ -72,7 +72,7 @@ export function GameModal({ visible, title, children, onClose }: GameModalProps)
               style={{ backgroundColor: '#FF4D6D' }}
               hitSlop={10}
             >
-              <Text className="text-xl font-black text-white">✕</Text>
+              <Text className="text-xl font-candy-black text-white">✕</Text>
             </Pressable>
           )}
         </Animated.View>

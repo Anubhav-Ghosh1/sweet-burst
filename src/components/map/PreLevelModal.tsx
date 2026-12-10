@@ -78,10 +78,10 @@ function BoosterToggle({ id, selected, onToggle }: { id: BoosterId; selected: bo
       >
         <Text style={{ fontSize: 30 }}>{info.emoji}</Text>
         <View className={`absolute -bottom-2 -right-2 min-w-[24px] items-center rounded-full border-2 border-white px-1 ${count > 0 ? 'bg-candy-purple' : 'bg-candy-mint'}`}>
-          <Text className="text-xs font-black text-white">{count > 0 ? (selected ? '✓' : count) : loading ? '…' : '📺'}</Text>
+          <Text className="text-xs font-candy-black text-white">{count > 0 ? (selected ? '✓' : count) : loading ? '…' : '📺'}</Text>
         </View>
       </View>
-      <Text className="mt-2 text-center text-[11px] font-bold text-candy-deep" numberOfLines={1}>
+      <Text className="mt-2 text-center text-[11px] font-candy-bold text-candy-deep" numberOfLines={1}>
         {info.name}
       </Text>
     </Pressable>
@@ -140,38 +140,38 @@ export function PreLevelModal({ level, onClose, onOutOfLives }: PreLevelModalPro
         </View>
         {diff && (
           <View style={{ backgroundColor: diff.color }} className="mt-2 rounded-full px-3 py-0.5">
-            <Text className="text-xs font-black uppercase tracking-wider text-white">{diff.label}</Text>
+            <Text className="text-xs font-candy-black uppercase tracking-wider text-white">{diff.label}</Text>
           </View>
         )}
       </View>
 
       <View className="mt-3 rounded-2xl bg-white p-3">
-        <Text className="mb-1 text-xs font-black uppercase tracking-wider text-candy-purple">Goals</Text>
+        <Text className="mb-1 text-xs font-candy-black uppercase tracking-wider text-candy-purple">Goals</Text>
         {cfg ? (
           cfg.objectives.map((o, i) => {
             const t = objectiveText(o);
             return (
               <View key={i} className="flex-row items-center py-0.5">
                 <Text style={{ fontSize: 18, width: 28 }}>{t.icon}</Text>
-                <Text className="flex-1 text-[15px] font-bold text-candy-deep">{t.text}</Text>
+                <Text className="flex-1 text-[15px] font-candy-bold text-candy-deep">{t.text}</Text>
               </View>
             );
           })
         ) : (
-          <Text className="text-sm font-semibold text-candy-deep/60">Reach the target score!</Text>
+          <Text className="text-sm font-candy-medium text-candy-deep/60">Reach the target score!</Text>
         )}
         {cfg && (
           <View className="mt-2 flex-row justify-between border-t border-candy-lilac pt-2">
-            <Text className="text-xs font-bold text-candy-deep/70">🎯 {cfg.moves} moves</Text>
-            <Text className="text-xs font-bold text-candy-deep/70">
+            <Text className="text-xs font-candy-bold text-candy-deep/70">🎯 {cfg.moves} moves</Text>
+            <Text className="text-xs font-candy-bold text-candy-deep/70">
               ⭐ {cfg.starThresholds.map((n) => n.toLocaleString()).join(' / ')}
             </Text>
           </View>
         )}
-        {best > 0 && <Text className="mt-1 text-xs font-bold text-candy-pink">Best: {best.toLocaleString()}</Text>}
+        {best > 0 && <Text className="mt-1 text-xs font-candy-bold text-candy-pink">Best: {best.toLocaleString()}</Text>}
       </View>
 
-      <Text className="mb-2 mt-4 text-center text-xs font-black uppercase tracking-wider text-candy-purple">Pre-game boosters</Text>
+      <Text className="mb-2 mt-4 text-center text-xs font-candy-black uppercase tracking-wider text-candy-purple">Pre-game boosters</Text>
       <View className="mb-5 flex-row">
         {PRE_BOOSTERS.map((id) => (
           <BoosterToggle
@@ -184,7 +184,7 @@ export function PreLevelModal({ level, onClose, onOutOfLives }: PreLevelModalPro
       </View>
 
       <CandyButton title="Play!" icon="▶️" variant="primary" onPress={play} />
-      <Text className="mt-2 text-center text-xs font-bold text-candy-deep/60">{unlimited ? '❤️ Unlimited lives active' : `❤️ ${lives} lives left`}</Text>
+      <Text className="mt-2 text-center text-xs font-candy-bold text-candy-deep/60">{unlimited ? '❤️ Unlimited lives active' : `❤️ ${lives} lives left`}</Text>
     </GameModal>
   );
 }

@@ -7,7 +7,7 @@ import { LinearGradient } from 'expo-linear-gradient';
 import type { Board as BoardT, Pos } from '@/types/contracts';
 
 import { CellBase, CellOverlay, isOverlayBlocker } from './CellBackground';
-import { Beam, Burst, ComboCallout, ScorePopup, Shock, type EffectItem } from './Effects';
+import { Beam, Burst, ComboCallout, ComboMeter, MatchLink, ScorePopup, Shock, type EffectItem } from './Effects';
 import { TileView } from './TileView';
 
 export type EnterInfo = { r: number; c: number; pop: boolean };
@@ -20,6 +20,8 @@ export interface BoardProps {
   hint: [Pos, Pos] | null;
   effects: EffectItem[];
   combo: { key: number; level: number } | null;
+  /** Live cascade counter for the combo meter (0 when idle). */
+  comboCount: number;
   shakeX: SharedValue<number>;
   onTap: (p: Pos) => void;
   onSwipe: (from: Pos, to: Pos) => void;
@@ -53,7 +55,7 @@ function blockerSig(board: BoardT): string {
 }
 
 export const GameBoard = memo(function GameBoard(props: BoardProps) {
-  const { board, size, enter, selected, hint, effects, combo, shakeX } = props;
+  const { board, size, enter, selected, hint, effects, combo, comboCount, shakeX } = props;
   const rows = board.length;
   const cols = board[0]?.length ?? 0;
   const W = cols * size;
@@ -154,18 +156,23 @@ export const GameBoard = memo(function GameBoard(props: BoardProps) {
             {effects.map((e) => {
               switch (e.kind) {
                 case 'burst':
-                  return <Burst key={e.key} r={e.r} c={e.c} size={size} color={e.color} special={e.special} ingredient={e.ingredient} />;
+                  return (
+                    <Burst key={e.key} r={e.r} c={e.c} size={size} color={e.color} special={e.special} ingredient={e.ingredient} lite={e.lite} />
+                  );
+                case 'link':
+                  return <MatchLink key={e.key} r={e.r} c={e.c} len={e.len} dir={e.dir} color={e.color} size={size} />;
                 case 'beam':
                   return <Beam key={e.key} r={e.r} c={e.c} dir={e.dir} size={size} rows={rows} cols={cols} />;
                 case 'shock':
                   return <Shock key={e.key} r={e.r} c={e.c} size={size} radius={e.radius} />;
                 case 'score':
-                  return <ScorePopup key={e.key} x={e.x} y={e.y} value={e.value} color={e.color} />;
+                  return <ScorePopup key={e.key} x={e.x} y={e.y} value={e.value} color={e.color} mult={e.mult} />;
               }
             })}
           </View>
         </View>
       </GestureDetector>
+      <ComboMeter count={comboCount} />
       {combo ? (
         <View pointerEvents="none" style={styles.comboLayer}>
           <ComboCallout key={combo.key} combo={combo.level} />

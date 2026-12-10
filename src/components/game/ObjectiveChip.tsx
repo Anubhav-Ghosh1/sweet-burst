@@ -71,9 +71,9 @@ export const ObjectiveChip = memo(function ObjectiveChip({ progress }: { progres
       <ObjectiveIcon progress={progress} size={22} />
       <View className="ml-1 min-w-[18px] items-center">
         {progress.done ? (
-          <Text className="text-base font-black text-green-300">✓</Text>
+          <Text className="text-base font-candy-black text-green-300">✓</Text>
         ) : (
-          <Text className="text-sm font-black text-white">{isScore ? target.toLocaleString() : remaining}</Text>
+          <Text className="text-sm font-candy-black text-white">{isScore ? target.toLocaleString() : remaining}</Text>
         )}
       </View>
       </View>

@@ -53,15 +53,15 @@ function GameCard({ game, index, now }: { game: MiniGameInfo; index: number; now
         <LinearGradient colors={game.colors} style={{ borderRadius: 24, borderWidth: 3, borderColor: '#FFFFFF', padding: 12, minHeight: 168, shadowColor: '#3B1D6E', shadowOpacity: 0.3, shadowRadius: 8, shadowOffset: { width: 0, height: 5 }, elevation: 6 }}>
           <View pointerEvents="none" style={{ position: 'absolute', top: 4, left: 10, right: 10, height: 30, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.3)' }} />
           <Text style={{ fontSize: 44 }}>{game.emoji}</Text>
-          <Text className="mt-1 text-lg font-black text-white" numberOfLines={1} style={{ textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
+          <Text className="mt-1 text-lg font-candy-black text-white" numberOfLines={1} style={{ textShadowColor: 'rgba(0,0,0,0.25)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
             {game.title}
           </Text>
-          <Text className="text-xs font-semibold text-white/90" numberOfLines={2}>
+          <Text className="text-xs font-candy-medium text-white/90" numberOfLines={2}>
             {game.blurb}
           </Text>
           <View className="mt-auto pt-2">
             <View className="self-start rounded-full px-2.5 py-1" style={{ backgroundColor: free ? '#FFC83D' : 'rgba(59,29,110,0.75)' }}>
-              <Text className="text-[11px] font-black" style={{ color: free ? '#6B2E00' : '#FFFFFF' }} numberOfLines={1}>
+              <Text className="text-[11px] font-candy-black" style={{ color: free ? '#6B2E00' : '#FFFFFF' }} numberOfLines={1}>
                 {badge}
               </Text>
             </View>
@@ -86,10 +86,10 @@ export function MiniGamesHub() {
     <ScreenBackground>
       <TopBar showBack showSettings={false} />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 16, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        <Text className="mb-1 mt-1 text-center text-3xl font-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 }}>
+        <Text className="mb-1 mt-1 text-center text-3xl font-candy-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 3 }, textShadowRadius: 0 }}>
           Sweet Arcade 🎪
         </Text>
-        <Text className="mb-4 text-center text-sm font-semibold text-white/90">One free play per game every day!</Text>
+        <Text className="mb-4 text-center text-sm font-candy-medium text-white/90">One free play per game every day!</Text>
 
         <View className="flex-row flex-wrap justify-between">
           {MINI_GAMES.map((g, i) => (
@@ -97,10 +97,10 @@ export function MiniGamesHub() {
           ))}
         </View>
 
-        <Text className="mb-1 mt-4 text-2xl font-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
+        <Text className="mb-1 mt-4 text-2xl font-candy-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
           🛠️ Power-up Workshop
         </Text>
-        <Text className="mb-3 text-sm font-semibold text-white/90">Watch short videos to build up big rewards. Progress is saved!</Text>
+        <Text className="mb-3 text-sm font-candy-medium text-white/90">Watch short videos to build up big rewards. Progress is saved!</Text>
 
         <WatchAdsToUnlock
           rewardKey="workshop_rainbow"

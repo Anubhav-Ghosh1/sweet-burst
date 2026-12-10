@@ -101,5 +101,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   badgePlus: { backgroundColor: '#22C55E' },
-  badgeText: { color: '#FFFFFF', fontSize: 12, fontWeight: '900' },
+  badgeText: { color: '#FFFFFF', fontSize: 12, fontFamily: 'Fredoka_700Bold' },
 });

@@ -48,11 +48,11 @@ export function PrizeModal({ visible, title = 'You won!', prizes, message, onCol
           </Animated.View>
         </View>
         {prizes.map((p, i) => (
-          <Text key={i} className="text-center text-xl font-black text-candy-deep">
+          <Text key={i} className="text-center text-xl font-candy-black text-candy-deep">
             {prizeLabel(p)}
           </Text>
         ))}
-        {message ? <Text className="mt-1 text-center text-base font-semibold text-candy-deep/80">{message}</Text> : null}
+        {message ? <Text className="mt-1 text-center text-base font-candy-medium text-candy-deep/80">{message}</Text> : null}
         <View className="mt-5 w-full gap-3">
           <CandyButton variant="gold" title="Collect" icon="✨" onPress={onCollect} />
           {secondary && <CandyButton small variant={secondary.variant ?? 'secondary'} title={secondary.title} disabled={secondary.disabled} onPress={secondary.onPress} />}

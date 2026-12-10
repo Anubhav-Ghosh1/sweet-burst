@@ -1,5 +1,6 @@
 import '../../global.css';
 
+import { Fredoka_400Regular, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold, useFonts } from '@expo-google-fonts/fredoka';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -17,7 +18,10 @@ import { colors } from '@/theme';
 SplashScreen.preventAutoHideAsync().catch(() => {});
 
 export default function RootLayout() {
-  const hydrated = useHasHydrated();
+  const storeHydrated = useHasHydrated();
+  const [fontsLoaded, fontError] = useFonts({ Fredoka_400Regular, Fredoka_500Medium, Fredoka_600SemiBold, Fredoka_700Bold });
+  // Never block the app on a font failure: fall back to the system font.
+  const hydrated = storeHydrated && (fontsLoaded || !!fontError);
   const musicOn = useGameStore((s) => s.settings.music);
   const booted = useRef(false);
 

@@ -30,9 +30,17 @@ export const gradients = {
   frame: ['#FF9BCB', '#C026D3'] as Grad,
 };
 
+/** Fredoka font families (loaded in app/_layout). Use fontFamily instead of fontWeight. */
+export const FONT = {
+  black: 'Fredoka_700Bold',
+  bold: 'Fredoka_600SemiBold',
+  medium: 'Fredoka_500Medium',
+  regular: 'Fredoka_400Regular',
+} as const;
+
 export const fonts = {
-  /** chunky display look via system font weight */
-  display: { fontWeight: '900' as const, letterSpacing: 0.5 },
+  /** chunky rounded display look */
+  display: { fontFamily: FONT.black, letterSpacing: 0.5 },
 };
 
 /** Haptic feedback that respects settings.haptics; never throws. */

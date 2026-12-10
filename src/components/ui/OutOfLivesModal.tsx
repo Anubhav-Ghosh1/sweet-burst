@@ -48,10 +48,10 @@ export function OutOfLivesModal({ visible, onClose }: { visible: boolean; onClos
     <GameModal visible={visible} title="Out of Lives" onClose={onClose}>
       <View className="items-center">
         <Text style={{ fontSize: 64 }}>💔</Text>
-        <Text className="mt-1 text-lg font-black text-candy-deep">
+        <Text className="mt-1 text-lg font-candy-black text-candy-deep">
           {lives}/{MAX_LIVES} lives
         </Text>
-        <Text className="mb-4 text-sm font-semibold text-candy-deep/70">Next life in {timerText}</Text>
+        <Text className="mb-4 text-sm font-candy-medium text-candy-deep/70">Next life in {timerText}</Text>
         <View className="w-full gap-3">
           <CandyButton title={busy ? 'Loading…' : 'Watch Ad: +1 Life'} variant="ad" icon="❤️" onPress={watchAd} disabled={busy} />
           <CandyButton
@@ -62,7 +62,7 @@ export function OutOfLivesModal({ visible, onClose }: { visible: boolean; onClos
           />
           <CandyButton title="I'll wait" variant="secondary" small onPress={onClose} />
         </View>
-        {msg && <Text className="mt-3 text-center text-sm font-bold text-candy-red">{msg}</Text>}
+        {msg && <Text className="mt-3 text-center text-sm font-candy-bold text-candy-red">{msg}</Text>}
       </View>
     </GameModal>
   );

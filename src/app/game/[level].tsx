@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { BackHandler, type LayoutChangeEvent, StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -25,6 +25,17 @@ import { useBoardController } from '@/components/game/useBoardController';
 import { createGame, generateLevel, getEpisodeTheme } from '@/engine';
 import { hasUnlimitedLives, useGameStore } from '@/store/useGameStore';
 import { BOOSTER_INFO, type BoosterId, type LevelConfig, TOTAL_LEVELS } from '@/types/contracts';
+
+// Memoised so board animations (which re-render this screen every cascade step)
+// don't also re-render hidden modals and the ad banner.
+const MemoAdBanner = memo(AdBanner);
+const MPauseModal = memo(PauseModal);
+const MWinModal = memo(WinModal);
+const MOutOfMovesModal = memo(OutOfMovesModal);
+const MLevelFailedModal = memo(LevelFailedModal);
+const MNoLivesModal = memo(NoLivesModal);
+const MBoosterOfferModal = memo(BoosterOfferModal);
+const DEFAULT_SETTINGS = { sound: true, music: true, haptics: true };
 
 type Phase = 'playing' | 'paused' | 'won' | 'outOfMoves' | 'failed' | 'noLives';
 
@@ -70,7 +81,7 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
   const size = area.w > 0 ? Math.floor(Math.min((area.w - 12) / cols, (area.h - 12) / rows)) : 0;
 
   const ctl = useBoardController(initial, size);
-  const { game, setLocked, setArmed } = ctl;
+  const { game, setLocked, setArmed, giveMoves, reset, shuffleNow, gameRef } = ctl;
 
   const lives = useGameStore((s) => s.lives);
   const coins = useGameStore((s) => s.coins);
@@ -129,9 +140,15 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
   }, []);
 
   // ----- boosters --------------------------------------------------------
+  const latest = useRef({ busy: ctl.busy, armed: ctl.armed, phase });
+  useEffect(() => {
+    latest.current = { busy: ctl.busy, armed: ctl.armed, phase };
+  }, [ctl.busy, ctl.armed, phase]);
+
   const onBooster = useCallback(
     (id: BoosterId) => {
-      if (ctl.busy || phase !== 'playing') return;
+      const { busy, armed, phase } = latest.current;
+      if (busy || phase !== 'playing') return;
       sfx('tap');
       const count = useGameStore.getState().boosters?.[id] ?? 0;
       if (count <= 0) {
@@ -140,15 +157,15 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
         return;
       }
       if (id === 'hammer' || id === 'swapAny') {
-        setArmed(ctl.armed === id ? null : id);
+        setArmed(armed === id ? null : id);
         return;
       }
       const take = useGameStore.getState()['useBooster'];
       if (!take(id)) return;
-      if (id === 'shuffle') void ctl.shuffleNow();
-      else if (id === 'plusFive') ctl.giveMoves(5);
+      if (id === 'shuffle') void shuffleNow();
+      else if (id === 'plusFive') giveMoves(5);
     },
-    [ctl, phase, setArmed],
+    [giveMoves, setArmed, shuffleNow],
   );
 
   const offerAd = useCallback(async () => {
@@ -212,20 +229,20 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
       const ok = await showRewarded('rewarded_extra_moves');
       if (ok) {
         setAdMovesUsed(true);
-        ctl.giveMoves(5);
+        giveMoves(5);
         setPhase('playing');
       }
     } finally {
       setWorking(false);
     }
-  }, [ctl]);
+  }, [giveMoves]);
 
   const extraMovesBuy = useCallback(() => {
     if (useGameStore.getState().spendCoins(EXTRA_MOVES_PRICE)) {
-      ctl.giveMoves(5);
+      giveMoves(5);
       setPhase('playing');
     }
-  }, [ctl]);
+  }, [giveMoves]);
 
   const giveUp = useCallback(async () => {
     setWorking(true);
@@ -246,9 +263,9 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
     }
     wonRef.current = false;
     setAdMovesUsed(false);
-    ctl.reset(createGame(level, {}));
+    reset(createGame(level, {}));
     setPhase('playing');
-  }, [ctl, level]);
+  }, [reset, level]);
 
   // ----- pause / lives -------------------------------------------------------
   const toggleSetting = useCallback((k: 'sound' | 'music' | 'haptics', v: boolean) => {
@@ -267,17 +284,22 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
       if (ok) {
         useGameStore.getState().addLives(1);
         sfx('coin');
-        if (ctl.gameRef.current.status !== 'playing') {
+        if (gameRef.current.status !== 'playing') {
           wonRef.current = false;
           setAdMovesUsed(false);
-          ctl.reset(createGame(level, {}));
+          reset(createGame(level, {}));
         }
         setPhase('playing');
       }
     } finally {
       setWorking(false);
     }
-  }, [ctl, level]);
+  }, [gameRef, reset, level]);
+
+  const onPause = useCallback(() => setPhase((p) => (p === 'playing' ? 'paused' : p)), []);
+  const onWinNext = useCallback(() => void leaveWin(true), [leaveWin]);
+  const onWinMap = useCallback(() => void leaveWin(false), [leaveWin]);
+  const closeOffer = useCallback(() => setOffer(null), []);
 
   const armedHint =
     ctl.armed === 'hammer' ? 'Tap any candy to smash it!' : ctl.armed === 'swapAny' ? 'Swipe any two neighbours!' : null;
@@ -294,7 +316,7 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
           thresholds={level.starThresholds}
           progress={game.progress}
           accent={theme.accent}
-          onPause={() => setPhase((p) => (p === 'playing' ? 'paused' : p))}
+          onPause={onPause}
         />
 
         <View className="flex-1 items-center justify-center px-1 py-2" onLayout={onLayout}>
@@ -307,6 +329,7 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
               hint={ctl.hint}
               effects={ctl.effects}
               combo={ctl.combo}
+              comboCount={ctl.comboCount}
               shakeX={ctl.shakeX}
               onTap={ctl.onTap}
               onSwipe={ctl.onSwipe}
@@ -315,7 +338,7 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
           {ctl.banner || armedHint ? (
             <Animated.View entering={FadeIn} exiting={FadeOut} pointerEvents="none" style={styles.bannerWrap}>
               <View className="rounded-full bg-black/60 px-5 py-2">
-                <Text className="text-base font-black text-white">{ctl.banner ?? armedHint}</Text>
+                <Text className="text-base font-candy-black text-white">{ctl.banner ?? armedHint}</Text>
               </View>
             </Animated.View>
           ) : null}
@@ -324,18 +347,18 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
         <BoosterBar counts={boosters ?? {}} armed={ctl.armed} disabled={ctl.busy || phase !== 'playing'} onPress={onBooster} />
         <View style={{ height: 8 }} />
         <View style={{ paddingBottom: insets.bottom }} className="items-center">
-          <AdBanner placement="game" />
+          <MemoAdBanner placement="game" />
         </View>
       </View>
 
-      <PauseModal
+      <MPauseModal
         visible={phase === 'paused'}
-        settings={settings ?? { sound: true, music: true, haptics: true }}
+        settings={settings ?? DEFAULT_SETTINGS}
         onToggle={toggleSetting}
         onResume={resume}
         onQuit={quit}
       />
-      <WinModal
+      <MWinModal
         visible={phase === 'won'}
         stars={game.stars}
         score={game.score}
@@ -343,10 +366,10 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
         doubled={win.doubled}
         working={working}
         onDouble={doubleCoins}
-        onNext={() => void leaveWin(true)}
-        onMap={() => void leaveWin(false)}
+        onNext={onWinNext}
+        onMap={onWinMap}
       />
-      <OutOfMovesModal
+      <MOutOfMovesModal
         visible={phase === 'outOfMoves'}
         progress={game.progress}
         adUsed={adMovesUsed}
@@ -356,22 +379,22 @@ function GameScreen({ levelId, startBoosters }: { levelId: number; startBoosters
         onBuy={extraMovesBuy}
         onGiveUp={giveUp}
       />
-      <LevelFailedModal visible={phase === 'failed'} lives={lives} onRetry={retry} onMap={goMap} />
-      <NoLivesModal visible={phase === 'noLives'} working={working} onWatch={watchForLife} onBack={goMap} />
-      <BoosterOfferModal
+      <MLevelFailedModal visible={phase === 'failed'} lives={lives} onRetry={retry} onMap={goMap} />
+      <MNoLivesModal visible={phase === 'noLives'} working={working} onWatch={watchForLife} onBack={goMap} />
+      <MBoosterOfferModal
         booster={offer}
         coins={coins}
         working={working}
         onAd={offerAd}
         onBuy={offerBuy}
-        onClose={() => setOffer(null)}
+        onClose={closeOffer}
       />
     </View>
   );
 }
 
 /** Soft decorative bokeh dots behind the board. Static, rendered once. */
-function BackgroundDots() {
+const BackgroundDots = memo(function BackgroundDots() {
   const dots = useMemo(
     () =>
       Array.from({ length: 14 }, (_, i) => ({
@@ -400,7 +423,7 @@ function BackgroundDots() {
       ))}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   root: { flex: 1, backgroundColor: '#3B1D6E' },

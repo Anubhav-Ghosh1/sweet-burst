@@ -16,6 +16,8 @@ export const RAINBOW_STOPS = ['#FF4D6D', '#FF9F1C', '#FFE14D', '#4ADE80', '#38BD
 export const T = {
   swap: 170,
   clear: 150,
+  /** Match-link line shown before matched gems pop. */
+  link: 130,
   fallBase: 130,
   fallPerCell: 38,
   fallMax: 380,

@@ -31,9 +31,9 @@ function DayCell({ day, state }: { day: number; state: 'claimed' | 'today' | 'fu
   return (
     <Animated.View style={[anim, { width: big ? '96%' : '30%', margin: '1.5%' }]}>
       <View className={`items-center rounded-2xl border-[3px] border-white px-1 py-2 ${bg}`} style={{ elevation: 3, shadowColor: '#3B1D6E', shadowOpacity: 0.2, shadowRadius: 4, shadowOffset: { width: 0, height: 3 } }}>
-        <Text className="text-xs font-black uppercase text-candy-deep/70">Day {day}</Text>
+        <Text className="text-xs font-candy-black uppercase text-candy-deep/70">Day {day}</Text>
         <Text style={{ fontSize: big ? 44 : 30 }}>{big ? '🎁' : r.booster ? BOOSTER_INFO[r.booster.id].emoji : '🪙'}</Text>
-        <Text className="text-center text-[11px] font-black text-candy-deep" numberOfLines={2}>
+        <Text className="text-center text-[11px] font-candy-black text-candy-deep" numberOfLines={2}>
           {rewardLabel(r)}
         </Text>
         {state === 'claimed' && (
@@ -89,10 +89,10 @@ export default function DailyScreen() {
     <ScreenBackground>
       <TopBar showBack />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 24 }}>
-        <Text className="text-center text-4xl font-black text-white" style={{ textShadowColor: '#A3195C', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 0 }}>
+        <Text className="text-center text-4xl font-candy-black text-white" style={{ textShadowColor: '#A3195C', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 0 }}>
           Daily Treats
         </Text>
-        <Text className="mb-4 text-center text-sm font-bold text-white/90">Come back every day — rewards grow until day 7!</Text>
+        <Text className="mb-4 text-center text-sm font-candy-bold text-white/90">Come back every day — rewards grow until day 7!</Text>
 
         <Panel>
           <View className="flex-row flex-wrap justify-center">
@@ -109,8 +109,8 @@ export default function DailyScreen() {
             <CandyButton title={`Claim Day ${nextDay}`} variant="gold" icon="🎁" onPress={claim} />
           ) : (
             <Panel className="items-center">
-              <Text className="text-base font-black text-candy-deep">Already claimed today 🎉</Text>
-              <Text className="text-xs font-semibold text-candy-deep/60">Streak: {dailyStreak} day{dailyStreak === 1 ? '' : 's'} · come back tomorrow</Text>
+              <Text className="text-base font-candy-black text-candy-deep">Already claimed today 🎉</Text>
+              <Text className="text-xs font-candy-medium text-candy-deep/60">Streak: {dailyStreak} day{dailyStreak === 1 ? '' : 's'} · come back tomorrow</Text>
             </Panel>
           )}
         </View>
@@ -126,11 +126,11 @@ export default function DailyScreen() {
             <Animated.Text entering={ZoomIn.springify()} style={{ fontSize: 72 }}>
               🎁
             </Animated.Text>
-            <Text className="mt-2 text-2xl font-black text-candy-deep">
+            <Text className="mt-2 text-2xl font-candy-black text-candy-deep">
               {doubled ? '2× ' : ''}
               {rewardLabel(claimed.reward)}
             </Text>
-            {claimed.reward.lives ? <Text className="text-xs font-semibold text-candy-deep/60">Lives refilled!</Text> : null}
+            {claimed.reward.lives ? <Text className="text-xs font-candy-medium text-candy-deep/60">Lives refilled!</Text> : null}
             <View className="mt-5 w-full gap-3">
               {!doubled && <CandyButton title={busy ? 'Loading…' : 'Double with ad'} variant="ad" onPress={double} disabled={busy} />}
               <CandyButton title={doubled ? 'Awesome!' : 'Collect'} variant="primary" onPress={() => setClaimed(null)} />

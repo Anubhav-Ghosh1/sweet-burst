@@ -80,10 +80,10 @@ export const GameHeader = memo(function GameHeader({ levelId, movesLeft, score, 
           className="h-10 w-10 items-center justify-center rounded-full bg-white/20"
           accessibilityLabel="Pause"
         >
-          <Text className="text-lg font-black text-white">❚❚</Text>
+          <Text className="text-lg font-candy-black text-white">❚❚</Text>
         </Pressable>
         <View className="ml-3 flex-1">
-          <Text className="text-xs font-bold text-white/70">LEVEL {levelId}</Text>
+          <Text className="text-xs font-candy-bold text-white/70">LEVEL {levelId}</Text>
           <ScoreBar score={score} thresholds={thresholds} />
         </View>
         <MovesBubble moves={movesLeft} accent={accent} />
@@ -109,9 +109,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  movesNum: { fontSize: 30, fontWeight: '900', color: '#3B1D6E', lineHeight: 32 },
-  movesLabel: { fontSize: 9, fontWeight: '800', color: '#8B5CF6', letterSpacing: 1 },
-  score: { color: '#FFFFFF', fontSize: 20, fontWeight: '900' },
+  movesNum: { fontSize: 30, fontFamily: 'Fredoka_700Bold', color: '#3B1D6E', lineHeight: 32 },
+  movesLabel: { fontSize: 9, fontFamily: 'Fredoka_700Bold', color: '#8B5CF6', letterSpacing: 1 },
+  score: { color: '#FFFFFF', fontSize: 20, fontFamily: 'Fredoka_700Bold' },
   barTrack: {
     marginTop: 4,
     marginRight: 10,
@@ -121,5 +121,5 @@ const styles = StyleSheet.create({
     overflow: 'visible',
   },
   barFill: { height: 12, borderRadius: 6, overflow: 'hidden' },
-  star: { position: 'absolute', top: -6, marginLeft: -10, fontSize: 18, color: '#FFE14D', fontWeight: '900' },
+  star: { position: 'absolute', top: -6, marginLeft: -10, fontSize: 18, color: '#FFE14D', fontFamily: 'Fredoka_700Bold' },
 });

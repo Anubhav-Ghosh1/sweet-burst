@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { useSharedValue } from 'react-native-reanimated';
 
-import { addMoves, applyHammer, applyShuffle, findHint, isAdjacent, trySwap } from '@/engine';
+import { addMoves, applyHammer, applyShuffle, findHint, findMatchGroups, isAdjacent, trySwap } from '@/engine';
 import { useGameStore } from '@/store/useGameStore';
 import type { Board, BoosterId, GameState, Pos, SwapResult, Tile } from '@/types/contracts';
 
@@ -11,6 +11,11 @@ import { haptic, sfx } from './feedback';
 import { CANDY_PALETTE, fallDuration, T } from './theme';
 
 const wait = (ms: number) => new Promise<void>((res) => setTimeout(res, ms));
+
+/** Above this many pops in one step, bursts drop their particles to keep frames smooth. */
+const LITE_BURST_THRESHOLD = 14;
+/** Must match the engine's combo multiplier cap. */
+const MAX_MULTIPLIER = 5;
 
 function swapTiles(board: Board, a: Pos, b: Pos): Board {
   const next = board.map((row) => row.slice());
@@ -59,6 +64,7 @@ export function useBoardController(initial: GameState, size: number) {
   const [hint, setHint] = useState<[Pos, Pos] | null>(null);
   const [effects, setEffects] = useState<EffectItem[]>([]);
   const [combo, setCombo] = useState<{ key: number; level: number } | null>(null);
+  const [comboCount, setComboCount] = useState(0);
   const [banner, setBanner] = useState<string | null>(null);
   const [busy, setBusyState] = useState(false);
   const [locked, setLockedState] = useState(false);
@@ -118,6 +124,7 @@ export function useBoardController(initial: GameState, size: number) {
       setGame(state);
       setMovesLeft(state.movesLeft);
       setDisplayScore(state.score);
+      setComboCount(0);
       setBusy(false);
       poke();
     },
@@ -147,6 +154,25 @@ export function useBoardController(initial: GameState, size: number) {
         const rows = after.length;
         const afterById = new Map<number, Tile>();
         for (const row of after) for (const cell of row) if (cell.tile) afterById.set(cell.tile.id, cell.tile);
+
+        // ---- Phase 0: link matched gems of the same colour ------------------
+        let groups: ReturnType<typeof findMatchGroups> = [];
+        try {
+          groups = findMatchGroups(cur);
+        } catch {
+          groups = [];
+        }
+        if (groups.length) {
+          const links: EffectItem[] = [];
+          for (const g of groups)
+            for (const run of g.runs) {
+              const first = run.cells[0];
+              links.push({ kind: 'link', key: `k${++fxSeq}`, r: first.r, c: first.c, len: run.cells.length, dir: run.dir, color: g.color });
+            }
+          pushEffects(links);
+          await wait(T.link);
+          if (!mounted.current) return;
+        }
 
         // ---- Phase A: clear --------------------------------------------------
         const fx: EffectItem[] = [];
@@ -194,8 +220,12 @@ export function useBoardController(initial: GameState, size: number) {
             y: (cy + 0.5) * s,
             value: step.scoreGained,
             color: firstColor ? CANDY_PALETTE[firstColor].light : '#FFE14D',
+            mult: Math.min(step.combo, MAX_MULTIPLIER),
           });
         }
+        let bursts = 0;
+        for (const e of fx) if (e.kind === 'burst') bursts++;
+        if (bursts > LITE_BURST_THRESHOLD) for (const e of fx) if (e.kind === 'burst' && e.special === 'none') e.lite = true;
 
         const created = new Set(step.created.map((x) => x.tile.id));
         if (step.created.some((x) => !hybridIds.has(x.tile.id))) specialHit = true;
@@ -204,6 +234,7 @@ export function useBoardController(initial: GameState, size: number) {
         pushEffects(fx);
         score += step.scoreGained;
         setDisplayScore(score);
+        setComboCount(step.combo);
         if (step.combo >= 2) setCombo({ key: ++fxSeq, level: step.combo });
         if (step.combo >= 3) sfx('combo');
         else if (specialHit) sfx('special');
@@ -386,6 +417,7 @@ export function useBoardController(initial: GameState, size: number) {
       setHint(null);
       setEffects([]);
       setCombo(null);
+      setComboCount(0);
       setArmed(null);
       showBoard(state.board);
       poke();
@@ -419,6 +451,7 @@ export function useBoardController(initial: GameState, size: number) {
     hint,
     effects,
     combo,
+    comboCount,
     banner,
     busy,
     armed,

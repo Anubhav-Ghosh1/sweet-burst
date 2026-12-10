@@ -78,10 +78,10 @@ export function WatchAdsToUnlock({ rewardKey, requiredAds, title, description, o
             <Text style={{ fontSize: 34 }}>{justUnlocked ? '🎉' : emoji}</Text>
           </LinearGradient>
           <View className="flex-1">
-            <Text className="text-lg font-black text-candy-deep" numberOfLines={1}>
+            <Text className="text-lg font-candy-black text-candy-deep" numberOfLines={1}>
               {title}
             </Text>
-            <Text className="text-xs font-semibold text-candy-deep/70" numberOfLines={2}>
+            <Text className="text-xs font-candy-medium text-candy-deep/70" numberOfLines={2}>
               {description}
             </Text>
             <View className="mt-2 flex-row items-center">
@@ -92,7 +92,7 @@ export function WatchAdsToUnlock({ rewardKey, requiredAds, title, description, o
                   style={{ maxWidth: 34, borderColor: i < shown ? '#16A34A' : '#E9D5FF', backgroundColor: i < shown ? '#4ADE80' : '#F5F3FF' }}
                 />
               ))}
-              <Text className="ml-1 text-xs font-black text-candy-purple">
+              <Text className="ml-1 text-xs font-candy-black text-candy-purple">
                 {shown}/{requiredAds} ads watched
               </Text>
             </View>
@@ -101,7 +101,7 @@ export function WatchAdsToUnlock({ rewardKey, requiredAds, title, description, o
         <View className="mt-3">
           {justUnlocked ? (
             <View className="h-12 items-center justify-center rounded-2xl bg-candy-mint/30">
-              <Text className="text-base font-black text-green-700">Unlocked! Reward added 🎉</Text>
+              <Text className="text-base font-candy-black text-green-700">Unlocked! Reward added 🎉</Text>
             </View>
           ) : busy ? (
             <View className="h-12 items-center justify-center">
@@ -156,9 +156,9 @@ export function RewardedBonusIntro({ visible, rewardText, emoji = '🎁', countd
     <View className="absolute inset-0 items-center justify-center bg-black/60 px-6" style={{ zIndex: 50 }}>
       <View className="w-full max-w-sm rounded-3xl border-4 border-white bg-candy-cream p-5">
         <Text className="text-center text-5xl">{emoji}</Text>
-        <Text className="mt-2 text-center text-xl font-black text-candy-deep">Bonus reward!</Text>
-        <Text className="mt-1 text-center text-base font-semibold text-candy-deep/80">{rewardText}</Text>
-        <Text className="mt-3 text-center text-xs font-bold text-candy-purple">Video starts in {Math.max(0, left)}s</Text>
+        <Text className="mt-2 text-center text-xl font-candy-black text-candy-deep">Bonus reward!</Text>
+        <Text className="mt-1 text-center text-base font-candy-medium text-candy-deep/80">{rewardText}</Text>
+        <Text className="mt-3 text-center text-xs font-candy-bold text-candy-purple">Video starts in {Math.max(0, left)}s</Text>
         <View className="mt-1 h-2 overflow-hidden rounded-full bg-purple-100">
           <Animated.View className="h-2 rounded-full bg-candy-purple" style={barStyle} />
         </View>

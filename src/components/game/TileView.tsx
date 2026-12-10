@@ -44,6 +44,8 @@ export const TileView = memo(function TileView(p: TileViewProps) {
   const sel = useSharedValue(1);
   const pulse = useSharedValue(1);
   const squash = useSharedValue(1);
+  const lift = useSharedValue(1);
+  const wobble = useSharedValue(0);
   const firstSpecial = useRef(true);
 
   // Entry pop for freshly created specials.
@@ -57,8 +59,13 @@ export const TileView = memo(function TileView(p: TileViewProps) {
     const tx = c * size;
     const ty = r * size;
     const dy = (ty - y.value) / size;
+    const swapping = Math.abs(x.value - tx) > 0.5 || (Math.abs(dy) > 0.01 && dy <= 0.05);
     if (Math.abs(x.value - tx) > 0.5) {
-      x.value = withTiming(tx, { duration: T.swap, easing: Easing.out(Easing.quad) });
+      x.value = withTiming(tx, { duration: T.swap, easing: Easing.out(Easing.back(1.4)) });
+    }
+    if (swapping) {
+      // small lift while sliding past the neighbour
+      lift.value = withSequence(withTiming(1.12, { duration: T.swap * 0.45 }), withSpring(1, { damping: 9, stiffness: 300 }));
     }
     if (dy > 0.05) {
       // falling: accelerate, then a small landing squash
@@ -70,7 +77,7 @@ export const TileView = memo(function TileView(p: TileViewProps) {
         withSpring(1, { damping: 7, stiffness: 260 }),
       );
     } else if (Math.abs(dy) > 0.01) {
-      y.value = withTiming(ty, { duration: T.swap, easing: Easing.out(Easing.quad) });
+      y.value = withTiming(ty, { duration: T.swap, easing: Easing.out(Easing.back(1.4)) });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [r, c, size]);
@@ -87,6 +94,12 @@ export const TileView = memo(function TileView(p: TileViewProps) {
 
   useEffect(() => {
     sel.value = withSpring(p.selected ? 1.14 : 1, { damping: 10, stiffness: 260 });
+    if (p.selected) {
+      wobble.value = withRepeat(withSequence(withTiming(1, { duration: 140 }), withTiming(-1, { duration: 280 }), withTiming(0, { duration: 140 })), -1);
+    } else {
+      cancelAnimation(wobble);
+      wobble.value = withTiming(0, { duration: 100 });
+    }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [p.selected]);
 
@@ -105,13 +118,14 @@ export const TileView = memo(function TileView(p: TileViewProps) {
   }, [p.hint]);
 
   const style = useAnimatedStyle(() => {
-    const s = pop.value * sel.value * pulse.value;
+    const s = pop.value * sel.value * pulse.value * lift.value;
     return {
       transform: [
         { translateX: x.value },
         { translateY: y.value + (1 - squash.value) * size * 0.5 },
         { scaleX: s * (2 - squash.value) },
         { scaleY: s * squash.value },
+        { rotate: `${wobble.value * 7}deg` },
       ],
     };
   });

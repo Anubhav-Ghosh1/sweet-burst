@@ -45,7 +45,7 @@ export default function SettingsScreen() {
           {TOGGLES.map((t, i) => (
             <View key={t.key} className={`flex-row items-center py-2.5 ${i > 0 ? 'border-t border-candy-lilac' : ''}`}>
               <Text style={{ fontSize: 24, width: 36 }}>{t.icon}</Text>
-              <Text className="flex-1 text-base font-black text-candy-deep">{t.label}</Text>
+              <Text className="flex-1 text-base font-candy-black text-candy-deep">{t.label}</Text>
               <Switch
                 value={settings[t.key]}
                 onValueChange={(v) => {
@@ -61,7 +61,7 @@ export default function SettingsScreen() {
         </Panel>
 
         <Panel>
-          <Text className="mb-2 text-xs font-black uppercase tracking-wider text-candy-purple">Player name</Text>
+          <Text className="mb-2 text-xs font-candy-black uppercase tracking-wider text-candy-purple">Player name</Text>
           <View className="flex-row items-center gap-2">
             <TextInput
               value={name}
@@ -72,11 +72,11 @@ export default function SettingsScreen() {
               autoCorrect={false}
               returnKeyType="done"
               onSubmitEditing={saveName}
-              className="h-12 flex-1 rounded-2xl border-2 border-candy-lilac bg-white px-4 text-base font-bold text-candy-deep"
+              className="h-12 flex-1 rounded-2xl border-2 border-candy-lilac bg-white px-4 text-base font-candy-bold text-candy-deep"
             />
             <CandyButton small title={saved ? 'Saved!' : 'Save'} variant="secondary" onPress={saveName} disabled={!name.trim() || name.trim() === playerName} />
           </View>
-          <Text className="mt-2 text-[11px] font-semibold text-candy-deep/50">Shown on the leaderboard.</Text>
+          <Text className="mt-2 text-[11px] font-candy-medium text-candy-deep/50">Shown on the leaderboard.</Text>
         </Panel>
 
         <Panel>
@@ -93,7 +93,7 @@ export default function SettingsScreen() {
 
         <Panel>
           <CandyButton small title="Reset Progress" variant="primary" icon="⚠️" onPress={() => setConfirmReset(true)} />
-          <Text className="mt-3 text-center text-[11px] font-semibold text-candy-deep/50">
+          <Text className="mt-3 text-center text-[11px] font-candy-medium text-candy-deep/50">
             Sweet Burst v{version}
             {'\n'}ID {deviceId.slice(0, 8)}
           </Text>
@@ -101,7 +101,7 @@ export default function SettingsScreen() {
       </ScrollView>
 
       <GameModal visible={confirmReset} title="Reset Progress?" onClose={() => setConfirmReset(false)}>
-        <Text className="mb-5 text-center text-base font-bold text-candy-deep">
+        <Text className="mb-5 text-center text-base font-candy-bold text-candy-deep">
           All levels, stars, coins and boosters will be lost. This cannot be undone.
         </Text>
         <View className="gap-3">

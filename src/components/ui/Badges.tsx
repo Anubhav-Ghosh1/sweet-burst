@@ -56,7 +56,7 @@ function Pill({ icon, text, onPlus, children }: { icon: string; text: string; on
         <Text style={{ fontSize: 18 }}>{icon}</Text>
       </View>
       <View className="ml-1.5 flex-1">
-        <Text className="text-base font-black text-white" numberOfLines={1}>
+        <Text className="text-base font-candy-black text-white" numberOfLines={1}>
           {text}
         </Text>
         {children}
@@ -70,7 +70,7 @@ function Pill({ icon, text, onPlus, children }: { icon: string; text: string; on
           }}
           className="ml-1 h-6 w-6 items-center justify-center rounded-full bg-candy-mint"
         >
-          <Text className="text-base font-black leading-5 text-white">+</Text>
+          <Text className="text-base font-candy-black leading-5 text-white">+</Text>
         </Pressable>
       )}
     </View>
@@ -99,7 +99,7 @@ export function LivesBadge({ onPlus }: { onPlus?: () => void }) {
   const { lives, timerText, unlimited } = useLives();
   return (
     <Pill icon="❤️" text={unlimited ? '∞' : String(lives)} onPlus={onPlus}>
-      <Text className="-mt-0.5 text-[10px] font-bold text-candy-gold" numberOfLines={1}>
+      <Text className="-mt-0.5 text-[10px] font-candy-bold text-candy-gold" numberOfLines={1}>
         {timerText}
       </Text>
     </Pill>
@@ -127,7 +127,7 @@ export function TopBar({ showBack, title, onBack, showSettings = true }: TopBarP
       )}
       <View className="flex-1 flex-row items-center justify-center gap-2 px-2">
         {title ? (
-          <Text className="text-2xl font-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
+          <Text className="text-2xl font-candy-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
             {title}
           </Text>
         ) : (
@@ -154,7 +154,7 @@ export function RoundIconButton({ icon, label, onPress, size = 44 }: { icon: str
       style={{ width: size, height: size, borderRadius: size / 2 }}
       className="items-center justify-center border-2 border-white/80 bg-candy-deep/70"
     >
-      <Text style={{ fontSize: icon.length === 1 ? size * 0.6 : size * 0.45, color: 'white', fontWeight: '900', lineHeight: size * 0.7 }}>{icon}</Text>
+      <Text style={{ fontSize: icon.length === 1 ? size * 0.6 : size * 0.45, color: 'white', fontFamily: 'Fredoka_700Bold', lineHeight: size * 0.7 }}>{icon}</Text>
     </Pressable>
   );
 }

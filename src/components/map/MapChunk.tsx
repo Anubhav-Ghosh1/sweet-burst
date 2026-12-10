@@ -97,7 +97,7 @@ const LevelNode = memo(function LevelNode({ level, stars, state, accent, onPress
               <Text
                 adjustsFontSizeToFit
                 numberOfLines={1}
-                style={{ color: stars > 0 ? '#7C2D12' : 'white', fontSize: level >= 1000 ? 16 : 20, fontWeight: '900', textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}
+                style={{ color: stars > 0 ? '#7C2D12' : 'white', fontSize: level >= 1000 ? 16 : 20, fontFamily: 'Fredoka_700Bold', textShadowColor: 'rgba(0,0,0,0.2)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}
               >
                 {level}
               </Text>
@@ -180,10 +180,10 @@ export const MapChunk = memo(function MapChunk({ episode, width, unlockedLevel, 
             end={{ x: 0, y: 1.6 }}
             style={{ borderRadius: 22, borderWidth: 3, borderColor: 'white', paddingVertical: 8, paddingHorizontal: 18, alignItems: 'center' }}
           >
-            <Text className="text-xs font-extrabold uppercase tracking-widest text-white/80">
+            <Text className="text-xs font-candy-black uppercase tracking-widest text-white/80">
               Episode {episode} · Levels {first}–{last}
             </Text>
-            <Text numberOfLines={1} adjustsFontSizeToFit className="text-xl font-black text-white" style={{ textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
+            <Text numberOfLines={1} adjustsFontSizeToFit className="text-xl font-candy-black text-white" style={{ textShadowColor: 'rgba(0,0,0,0.3)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
               {vis.emoji ? `${vis.emoji} ` : ''}
               {vis.name}
             </Text>

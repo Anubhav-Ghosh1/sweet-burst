@@ -19,7 +19,7 @@ const BOOSTER_ORDER: BoosterId[] = ['hammer', 'shuffle', 'swapAny', 'plusFive', 
 
 function SectionTitle({ children }: { children: string }) {
   return (
-    <Text className="mb-2 mt-5 px-1 text-lg font-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
+    <Text className="mb-2 mt-5 px-1 text-lg font-candy-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.45)', textShadowOffset: { width: 0, height: 2 }, textShadowRadius: 0 }}>
       {children}
     </Text>
   );
@@ -62,8 +62,8 @@ function CoinAdRow({ onToast }: { onToast: (s: string) => void }) {
     <Panel className="flex-row items-center">
       <Text style={{ fontSize: 40 }}>🪙</Text>
       <View className="ml-3 flex-1">
-        <Text className="text-lg font-black text-candy-deep">+{COIN_AD_REWARD} Coins</Text>
-        <Text className="text-xs font-semibold text-candy-deep/60">Free · watch a short video</Text>
+        <Text className="text-lg font-candy-black text-candy-deep">+{COIN_AD_REWARD} Coins</Text>
+        <Text className="text-xs font-candy-medium text-candy-deep/60">Free · watch a short video</Text>
       </View>
       <CandyButton
         small
@@ -99,13 +99,13 @@ function BoosterCard({ id, onToast }: { id: BoosterId; onToast: (s: string) => v
         <View className="h-16 w-16 items-center justify-center rounded-2xl bg-candy-lilac">
           <Text style={{ fontSize: 34 }}>{info.emoji}</Text>
           <View className="absolute -right-2 -top-2 min-w-[24px] items-center rounded-full border-2 border-white bg-candy-purple px-1">
-            <Text className="text-xs font-black text-white">{owned}</Text>
+            <Text className="text-xs font-candy-black text-white">{owned}</Text>
           </View>
         </View>
-        <Text className="mt-2 text-center text-sm font-black text-candy-deep" numberOfLines={1}>
+        <Text className="mt-2 text-center text-sm font-candy-black text-candy-deep" numberOfLines={1}>
           {info.name}
         </Text>
-        <Text className="mb-2 h-8 text-center text-[11px] font-semibold text-candy-deep/60" numberOfLines={2}>
+        <Text className="mb-2 h-8 text-center text-[11px] font-candy-medium text-candy-deep/60" numberOfLines={2}>
           {info.desc}
         </Text>
         <CandyButton small variant="gold" title={`${info.price} 🪙`} onPress={buy} disabled={coins < info.price} style={{ alignSelf: 'stretch' }} />
@@ -142,7 +142,7 @@ export default function ShopScreen() {
     <ScreenBackground>
       <TopBar showBack />
       <ScrollView contentContainerStyle={{ paddingHorizontal: 14, paddingBottom: 24 }} showsVerticalScrollIndicator={false}>
-        <Text className="mt-1 text-center text-4xl font-black text-white" style={{ textShadowColor: '#A3195C', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 0 }}>
+        <Text className="mt-1 text-center text-4xl font-candy-black text-white" style={{ textShadowColor: '#A3195C', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 0 }}>
           Candy Shop
         </Text>
 
@@ -156,8 +156,8 @@ export default function ShopScreen() {
           <Panel className="flex-row items-center">
             <Text style={{ fontSize: 40 }}>❤️</Text>
             <View className="ml-3 flex-1">
-              <Text className="text-lg font-black text-candy-deep">Refill Lives</Text>
-              <Text className="text-xs font-semibold text-candy-deep/60">
+              <Text className="text-lg font-candy-black text-candy-deep">Refill Lives</Text>
+              <Text className="text-xs font-candy-medium text-candy-deep/60">
                 {unlimited ? `Unlimited · ${timerText}` : `${lives}/${MAX_LIVES} · ${timerText === 'Full' ? 'Full' : `next in ${timerText}`}`}
               </Text>
             </View>
@@ -198,11 +198,11 @@ export default function ShopScreen() {
           <Panel className="flex-row items-center opacity-80">
             <Text style={{ fontSize: 40 }}>🚫</Text>
             <View className="ml-3 flex-1">
-              <Text className="text-lg font-black text-candy-deep">Remove Ads</Text>
-              <Text className="text-xs font-semibold text-candy-deep/60">Banner & interstitial free play</Text>
+              <Text className="text-lg font-candy-black text-candy-deep">Remove Ads</Text>
+              <Text className="text-xs font-candy-medium text-candy-deep/60">Banner & interstitial free play</Text>
             </View>
             <View className="rounded-full bg-candy-purple px-3 py-1.5">
-              <Text className="text-xs font-black text-white">Coming soon</Text>
+              <Text className="text-xs font-candy-black text-white">Coming soon</Text>
             </View>
           </Panel>
         </Animated.View>
@@ -211,7 +211,7 @@ export default function ShopScreen() {
       {toast && (
         <Animated.View entering={FadeInDown} pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, alignItems: 'center', bottom: insets.bottom + 80 }}>
           <View className="rounded-full border-2 border-white bg-candy-deep px-5 py-2.5">
-            <Text className="text-base font-black text-white">{toast}</Text>
+            <Text className="text-base font-candy-black text-white">{toast}</Text>
           </View>
         </Animated.View>
       )}

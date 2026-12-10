@@ -45,10 +45,10 @@ export function EntryGate({ game, emoji, title, rules, startLabel = 'Play', onSt
       <Animated.View entering={ZoomIn.springify().damping(12)} style={{ width: '100%', maxWidth: 420 }}>
         <Panel className="items-center">
           <Text style={{ fontSize: 72 }}>{emoji}</Text>
-          <Text className="mt-1 text-2xl font-black text-candy-deep">{title}</Text>
+          <Text className="mt-1 text-2xl font-candy-black text-candy-deep">{title}</Text>
           <View className="mt-3 w-full gap-1.5">
             {rules.map((r) => (
-              <Text key={r} className="text-center text-sm font-semibold text-candy-deep/80">
+              <Text key={r} className="text-center text-sm font-candy-medium text-candy-deep/80">
                 • {r}
               </Text>
             ))}
@@ -62,7 +62,7 @@ export function EntryGate({ game, emoji, title, rules, startLabel = 'Play', onSt
               <CandyButton variant="ad" title={ready ? `Watch ad to ${startLabel.toLowerCase()}` : 'Loading video…'} disabled={!ready} onPress={start} />
             )}
           </View>
-          {free <= 0 && <Text className="mt-2 text-center text-xs font-semibold text-candy-deep/60">Free play used today — come back tomorrow, or watch a short video.</Text>}
+          {free <= 0 && <Text className="mt-2 text-center text-xs font-candy-medium text-candy-deep/60">Free play used today — come back tomorrow, or watch a short video.</Text>}
         </Panel>
       </Animated.View>
     </Animated.View>

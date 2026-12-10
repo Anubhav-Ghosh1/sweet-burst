@@ -108,7 +108,7 @@ function ScratchBoard({ onDone }: { onDone: (prize: Prize, won: boolean) => void
 
   return (
     <View className="flex-1 items-center justify-center px-6">
-      <Text className="mb-3 text-center text-base font-black text-white">Scratch with your finger! Match 3 to win 🍬</Text>
+      <Text className="mb-3 text-center text-base font-candy-black text-white">Scratch with your finger! Match 3 to win 🍬</Text>
       <LinearGradient colors={['#FF9BCB', '#C026D3']} style={{ padding: 6, borderRadius: 28 }}>
         <GestureDetector gesture={pan}>
           <View style={{ width: boardSize, height: boardSize, borderRadius: 22, backgroundColor: '#FFF4E6', flexDirection: 'row', flexWrap: 'wrap', padding: GAP, gap: GAP }}>
@@ -138,7 +138,7 @@ function ScratchBoard({ onDone }: { onDone: (prize: Prize, won: boolean) => void
                   {lv < 3 && (
                     <View pointerEvents="none" style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, opacity: 1 - lv * 0.3 }}>
                       <LinearGradient colors={['#E5E7EB', '#A1A1AA', '#D4D4D8']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={{ flex: 1, alignItems: 'center', justifyContent: 'center' }}>
-                        <Text style={{ fontSize: cell * 0.32, color: '#71717A', fontWeight: '900' }}>?</Text>
+                        <Text style={{ fontSize: cell * 0.32, color: '#71717A', fontFamily: 'Fredoka_700Bold' }}>?</Text>
                       </LinearGradient>
                     </View>
                   )}

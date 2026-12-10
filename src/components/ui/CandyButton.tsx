@@ -95,7 +95,7 @@ export function CandyButton({ title, onPress, variant = 'primary', icon, disable
               style={{
                 color: disabled ? '#F4F4F5' : TEXT[variant],
                 fontSize: small ? 15 : 20,
-                fontWeight: '900',
+                fontFamily: 'Fredoka_700Bold',
                 letterSpacing: 0.5,
                 textShadowColor: 'rgba(0,0,0,0.25)',
                 textShadowOffset: { width: 0, height: 2 },

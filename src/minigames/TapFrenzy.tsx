@@ -144,19 +144,19 @@ function TapGame({ onEnd }: { onEnd: (score: number) => void }) {
     <View className="flex-1 items-center px-4">
       <View className="w-full flex-row items-center justify-between px-2">
         <View className="rounded-2xl bg-black/25 px-4 py-1.5">
-          <Text className="text-lg font-black text-white">⭐ {score}</Text>
+          <Text className="text-lg font-candy-black text-white">⭐ {score}</Text>
         </View>
         <View className="rounded-2xl px-4 py-1.5" style={{ backgroundColor: timeLeft <= 5 ? '#FF4D6D' : 'rgba(0,0,0,0.25)' }}>
-          <Text className="text-lg font-black text-white">⏱ {timeLeft}s</Text>
+          <Text className="text-lg font-candy-black text-white">⏱ {timeLeft}s</Text>
         </View>
       </View>
 
       <View className="my-4 items-center">
-        <Text className="text-sm font-bold uppercase tracking-widest text-white/90">Tap every</Text>
+        <Text className="text-sm font-candy-bold uppercase tracking-widest text-white/90">Tap every</Text>
         <Animated.View style={targetStyle} className="mt-1 h-20 w-20 items-center justify-center rounded-3xl border-4 border-white bg-candy-gold">
           <Text style={{ fontSize: 46 }}>{CANDIES[target]}</Text>
         </Animated.View>
-        <Text className="mt-1 h-5 text-sm font-black text-candy-gold">{streak >= 3 ? `🔥 Streak ${streak}` : ' '}</Text>
+        <Text className="mt-1 h-5 text-sm font-candy-black text-candy-gold">{streak >= 3 ? `🔥 Streak ${streak}` : ' '}</Text>
       </View>
 
       <View style={{ width: size * COLS, flexDirection: 'row', flexWrap: 'wrap' }}>
@@ -168,8 +168,8 @@ function TapGame({ onEnd }: { onEnd: (score: number) => void }) {
       <Animated.View pointerEvents="none" style={[{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: '#FF4D6D' }, flashStyle]} />
       {countdown > 0 && (
         <View pointerEvents="none" className="absolute inset-0 items-center justify-center bg-black/30">
-          <Text className="text-8xl font-black text-white">{countdown}</Text>
-          <Text className="mt-2 text-base font-bold text-white">Tap only the matching candy!</Text>
+          <Text className="text-8xl font-candy-black text-white">{countdown}</Text>
+          <Text className="mt-2 text-base font-candy-bold text-white">Tap only the matching candy!</Text>
         </View>
       )}
     </View>

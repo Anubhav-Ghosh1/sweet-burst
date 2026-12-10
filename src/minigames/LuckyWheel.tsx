@@ -177,7 +177,7 @@ export function LuckyWheel() {
         ) : (
           <>
             <View className="items-center rounded-2xl bg-black/20 py-2">
-              <Text className="text-sm font-bold text-white">Next free spin in {fmtDuration(waitMs)}</Text>
+              <Text className="text-sm font-candy-bold text-white">Next free spin in {fmtDuration(waitMs)}</Text>
             </View>
             {busy ? (
               <ActivityIndicator color="#fff" />
@@ -186,7 +186,7 @@ export function LuckyWheel() {
             )}
           </>
         )}
-        <Text className="text-center text-xs font-semibold text-white/80">Jackpot chance: {odds}% · prizes are added instantly</Text>
+        <Text className="text-center text-xs font-candy-medium text-white/80">Jackpot chance: {odds}% · prizes are added instantly</Text>
       </View>
 
       <PrizeModal

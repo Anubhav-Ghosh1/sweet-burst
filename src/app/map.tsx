@@ -28,7 +28,7 @@ function FloatingButton({ emoji, label, onPress, badge }: { emoji: string; label
         <Text style={{ fontSize: 26 }}>{emoji}</Text>
         {badge && <View className="absolute -right-0.5 -top-0.5 h-4 w-4 rounded-full border-2 border-white bg-candy-red" />}
       </View>
-      <Text className="mt-0.5 text-[11px] font-black text-white" style={{ textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }}>
+      <Text className="mt-0.5 text-[11px] font-candy-black text-white" style={{ textShadowColor: 'rgba(0,0,0,0.5)', textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 }}>
         {label}
       </Text>
     </Pressable>

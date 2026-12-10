@@ -68,10 +68,10 @@ export function WinModal(props: {
   return (
     <GameModal visible={props.visible} title="Level Complete!">
       <AnimatedStars stars={props.stars} />
-      <Text className="mt-3 text-center text-3xl font-black text-candy-deep">{props.score.toLocaleString()}</Text>
+      <Text className="mt-3 text-center text-3xl font-candy-black text-candy-deep">{props.score.toLocaleString()}</Text>
       <View className="mt-2 flex-row items-center justify-center">
-        <Text className="text-lg font-bold text-candy-deep">🪙 +{props.coinsEarned * (props.doubled ? 2 : 1)}</Text>
-        {props.doubled ? <Text className="ml-2 text-sm font-black text-green-600">x2!</Text> : null}
+        <Text className="text-lg font-candy-bold text-candy-deep">🪙 +{props.coinsEarned * (props.doubled ? 2 : 1)}</Text>
+        {props.doubled ? <Text className="ml-2 text-sm font-candy-black text-green-600">x2!</Text> : null}
       </View>
       <View className="mt-4 gap-3">
         {!props.doubled && props.coinsEarned > 0 ? (
@@ -98,12 +98,12 @@ export function OutOfMovesModal(props: {
   const missing = props.progress.filter((p) => !p.done);
   return (
     <GameModal visible={props.visible} title="Out of moves!">
-      <Text className="text-center text-base font-semibold text-candy-deep">So close! You still need:</Text>
+      <Text className="text-center text-base font-candy-medium text-candy-deep">So close! You still need:</Text>
       <View className="my-3 flex-row flex-wrap justify-center">
         {missing.map((p, i) => (
           <View key={i} className="mx-2 items-center">
             <ObjectiveIcon progress={p} size={36} />
-            <Text className="mt-1 font-black text-candy-deep">
+            <Text className="mt-1 font-candy-black text-candy-deep">
               {p.objective.kind === 'score' ? (p.objective.target - p.current).toLocaleString() : Math.max(0, p.objective.target - p.current)}
             </Text>
           </View>
@@ -129,7 +129,7 @@ export function LevelFailedModal(props: { visible: boolean; lives: number; onRet
   return (
     <GameModal visible={props.visible} title="Level Failed">
       <Text className="text-center text-5xl">💔</Text>
-      <Text className="mt-2 text-center text-base font-semibold text-candy-deep">
+      <Text className="mt-2 text-center text-base font-candy-medium text-candy-deep">
         You lost a life. Lives left: {props.lives}
       </Text>
       <View className="mt-4 gap-3">
@@ -144,7 +144,7 @@ export function LevelFailedModal(props: { visible: boolean; lives: number; onRet
 function Toggle({ label, value, onChange }: { label: string; value: boolean; onChange: (v: boolean) => void }) {
   return (
     <Pressable onPress={() => onChange(!value)} className="flex-row items-center justify-between rounded-2xl bg-candy-cream px-4 py-3">
-      <Text className="text-base font-bold text-candy-deep">{label}</Text>
+      <Text className="text-base font-candy-bold text-candy-deep">{label}</Text>
       <View className={`h-7 w-12 justify-center rounded-full px-1 ${value ? 'bg-candy-mint' : 'bg-gray-300'}`}>
         <View className={`h-5 w-5 rounded-full bg-white ${value ? 'self-end' : 'self-start'}`} />
       </View>
@@ -167,7 +167,7 @@ export function PauseModal(props: {
     <GameModal visible={props.visible} title={confirm ? 'Quit level?' : 'Paused'} onClose={props.onResume}>
       {confirm ? (
         <View className="gap-3">
-          <Text className="text-center text-base font-semibold text-candy-deep">Quitting now will cost you one life ❤️</Text>
+          <Text className="text-center text-base font-candy-medium text-candy-deep">Quitting now will cost you one life ❤️</Text>
           <CandyButton title="Quit (lose a life)" variant="primary" onPress={props.onQuit} />
           <CandyButton title="Keep playing" variant="secondary" onPress={() => setConfirm(false)} />
         </View>
@@ -189,7 +189,7 @@ export function NoLivesModal(props: { visible: boolean; working: boolean; onWatc
   return (
     <GameModal visible={props.visible} title="Out of lives">
       <Text className="text-center text-5xl">🫙</Text>
-      <Text className="mt-2 text-center text-base font-semibold text-candy-deep">
+      <Text className="mt-2 text-center text-base font-candy-medium text-candy-deep">
         Your sweet jar is empty. Watch a short video to refill one life!
       </Text>
       <View className="mt-4 gap-3">
@@ -214,7 +214,7 @@ export function BoosterOfferModal(props: {
       {info ? (
         <>
           <Text className="text-center text-6xl">{info.emoji}</Text>
-          <Text className="mt-2 text-center text-base font-semibold text-candy-deep">{info.desc}</Text>
+          <Text className="mt-2 text-center text-base font-candy-medium text-candy-deep">{info.desc}</Text>
           <View className="mt-4 gap-3">
             <CandyButton title="Watch ad for 1 free 📺" variant="ad" onPress={props.onAd} disabled={props.working} />
             <CandyButton

@@ -203,10 +203,10 @@ function CatchGame({ onEnd }: { onEnd: (score: number) => void }) {
     <View className="flex-1 px-3">
       <View className="mb-2 flex-row items-center justify-between px-2">
         <View className="rounded-2xl bg-black/25 px-4 py-1.5">
-          <Text className="text-lg font-black text-white">⭐ {score}</Text>
+          <Text className="text-lg font-candy-black text-white">⭐ {score}</Text>
         </View>
         <View className="rounded-2xl px-4 py-1.5" style={{ backgroundColor: timeLeft <= 5 ? '#FF4D6D' : 'rgba(0,0,0,0.25)' }}>
-          <Text className="text-lg font-black text-white">⏱ {timeLeft}s</Text>
+          <Text className="text-lg font-candy-black text-white">⏱ {timeLeft}s</Text>
         </View>
       </View>
       <GestureDetector gesture={pan}>
@@ -222,10 +222,10 @@ function CatchGame({ onEnd }: { onEnd: (score: number) => void }) {
           </Animated.View>
           {countdown > 0 && (
             <View pointerEvents="none" className="absolute inset-0 items-center justify-center">
-              <Text className="text-8xl font-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 0 }}>
+              <Text className="text-8xl font-candy-black text-white" style={{ textShadowColor: 'rgba(60,0,60,0.5)', textShadowOffset: { width: 0, height: 4 }, textShadowRadius: 0 }}>
                 {countdown}
               </Text>
-              <Text className="mt-2 text-base font-bold text-white">Drag to move the basket · avoid 💣</Text>
+              <Text className="mt-2 text-base font-candy-bold text-white">Drag to move the basket · avoid 💣</Text>
             </View>
           )}
         </Animated.View>
