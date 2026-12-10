@@ -1,9 +1,10 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { memo, useEffect } from 'react';
+import React, { memo } from 'react';
 import { Pressable, Text, View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withRepeat, withSequence, withTiming } from 'react-native-reanimated';
 import Svg, { Path } from 'react-native-svg';
 
+import { useFocusedLoop } from '@/components/anim/useFocusedLoop';
 import { StarRow } from '@/components/ui';
 import { TOTAL_LEVELS } from '@/types/contracts';
 
@@ -42,9 +43,9 @@ function buildRoad(episode: number, first: number, last: number, width: number):
 
 function PulseMarker({ color }: { color: string }) {
   const t = useSharedValue(0);
-  useEffect(() => {
+  useFocusedLoop(t, () => {
     t.value = withRepeat(withSequence(withTiming(1, { duration: 550, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 550, easing: Easing.in(Easing.quad) })), -1);
-  }, [t]);
+  });
   const bob = useAnimatedStyle(() => ({ transform: [{ translateY: -10 * t.value }, { scale: 1 + 0.06 * t.value }] }));
   return (
     <Animated.View style={[{ position: 'absolute', top: -66, alignItems: 'center' }, bob]} pointerEvents="none">
@@ -58,9 +59,9 @@ function PulseMarker({ color }: { color: string }) {
 
 function Ring({ color }: { color: string }) {
   const t = useSharedValue(0);
-  useEffect(() => {
+  useFocusedLoop(t, () => {
     t.value = withRepeat(withTiming(1, { duration: 1400, easing: Easing.out(Easing.quad) }), -1);
-  }, [t]);
+  });
   const st = useAnimatedStyle(() => ({ opacity: 0.8 * (1 - t.value), transform: [{ scale: 1 + 0.7 * t.value }] }));
   return (
     <Animated.View

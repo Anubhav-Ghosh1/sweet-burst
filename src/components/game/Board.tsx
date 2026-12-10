@@ -66,43 +66,49 @@ export const GameBoard = memo(function GameBoard(props: BoardProps) {
   cb.current = props;
   const g = useRef({ start: null as Pos | null, swiped: false, moved: 0 });
 
-  const cellAt = (x: number, y: number): Pos | null => {
-    const s = cb.current.size;
-    const b = cb.current.board;
-    const c = Math.floor(x / s);
-    const r = Math.floor(y / s);
-    if (r < 0 || c < 0 || r >= b.length || c >= (b[0]?.length ?? 0)) return null;
-    if (b[r][c].void) return null;
-    return { r, c };
-  };
-
-  const pan = usePanGesture({
-    runOnJS: true,
-    minDistance: 4,
-    onBegin: (e) => {
-      g.current = { start: cellAt(e.x, e.y), swiped: false, moved: 0 };
-    },
-    onUpdate: (e) => {
-      const st = g.current;
-      if (!st.start || st.swiped) return;
-      const dx = e.translationX;
-      const dy = e.translationY;
-      st.moved = Math.max(Math.abs(dx), Math.abs(dy));
-      const th = cb.current.size * 0.32;
-      if (st.moved < th) return;
-      st.swiped = true;
-      const to: Pos =
-        Math.abs(dx) > Math.abs(dy) ? { r: st.start.r, c: st.start.c + (dx > 0 ? 1 : -1) } : { r: st.start.r + (dy > 0 ? 1 : -1), c: st.start.c };
+  // The gesture config MUST be referentially stable: gesture-handler v3 re-sends the
+  // config to native and re-registers its event handlers whenever it changes, and this
+  // board re-renders several times per move (swap, clear, fall). Everything it needs
+  // is read through refs, so it is built once.
+  const panConfig = useMemo(() => {
+    const cellAt = (x: number, y: number): Pos | null => {
+      const s = cb.current.size;
       const b = cb.current.board;
-      if (to.r < 0 || to.c < 0 || to.r >= b.length || to.c >= (b[0]?.length ?? 0) || b[to.r][to.c].void) return;
-      cb.current.onSwipe(st.start, to);
-    },
-    onFinalize: () => {
-      const st = g.current;
-      if (st.start && !st.swiped && st.moved < cb.current.size * 0.32) cb.current.onTap(st.start);
-      g.current = { start: null, swiped: false, moved: 0 };
-    },
-  });
+      const c = Math.floor(x / s);
+      const r = Math.floor(y / s);
+      if (r < 0 || c < 0 || r >= b.length || c >= (b[0]?.length ?? 0)) return null;
+      if (b[r][c].void) return null;
+      return { r, c };
+    };
+    return {
+      runOnJS: true,
+      minDistance: 4,
+      onBegin: (e: { x: number; y: number }) => {
+        g.current = { start: cellAt(e.x, e.y), swiped: false, moved: 0 };
+      },
+      onUpdate: (e: { translationX: number; translationY: number }) => {
+        const st = g.current;
+        if (!st.start || st.swiped) return;
+        const dx = e.translationX;
+        const dy = e.translationY;
+        st.moved = Math.max(Math.abs(dx), Math.abs(dy));
+        const th = cb.current.size * 0.32;
+        if (st.moved < th) return;
+        st.swiped = true;
+        const to: Pos =
+          Math.abs(dx) > Math.abs(dy) ? { r: st.start.r, c: st.start.c + (dx > 0 ? 1 : -1) } : { r: st.start.r + (dy > 0 ? 1 : -1), c: st.start.c };
+        const b = cb.current.board;
+        if (to.r < 0 || to.c < 0 || to.r >= b.length || to.c >= (b[0]?.length ?? 0) || b[to.r][to.c].void) return;
+        cb.current.onSwipe(st.start, to);
+      },
+      onFinalize: () => {
+        const st = g.current;
+        if (st.start && !st.swiped && st.moved < cb.current.size * 0.32) cb.current.onTap(st.start);
+        g.current = { start: null, swiped: false, moved: 0 };
+      },
+    };
+  }, []);
+  const pan = usePanGesture(panConfig);
 
   const sig = useMemo(() => blockerSig(board), [board]);
 

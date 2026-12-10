@@ -305,14 +305,23 @@ export function useLives(): LivesInfo {
   const lastLifeAt = useGameStore((s) => s.lastLifeAt);
   const unlimitedLivesUntil = useGameStore((s) => s.unlimitedLivesUntil);
   const [now, setNow] = useState(() => Date.now());
+  // Only tick while a countdown is visible (regenerating or unlimited); a full
+  // heart bar doesn't need a re-render every second.
+  const ticking = unlimitedLivesUntil != null || (lives < MAX_LIVES && lastLifeAt != null);
 
   useEffect(() => {
-    const id = setInterval(() => {
+    if (!ticking) return;
+    const tick = () => {
       setNow(Date.now());
       useGameStore.getState().refreshLives();
-    }, 1000);
-    return () => clearInterval(id);
-  }, []);
+    };
+    const first = setTimeout(tick, 0);
+    const id = setInterval(tick, 1000);
+    return () => {
+      clearTimeout(first);
+      clearInterval(id);
+    };
+  }, [ticking]);
 
   if (unlimitedLivesUntil != null && unlimitedLivesUntil > now) {
     return { lives: MAX_LIVES, timerText: fmt(unlimitedLivesUntil - now), unlimited: true, nextLifeInMs: 0 };

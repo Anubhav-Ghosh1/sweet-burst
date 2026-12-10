@@ -32,8 +32,12 @@ export default function RootLayout() {
     SplashScreen.hideAsync().catch(() => {});
     useGameStore.getState().refreshLives();
     preloadSfx();
-    initAds().catch(() => {});
-    syncOnLaunch().catch(() => {});
+    // Ad SDK init + cloud sync are heavy; run them after the home intro has played
+    // so they don't stall the first animation frames.
+    setTimeout(() => {
+      initAds().catch(() => {});
+      syncOnLaunch().catch(() => {});
+    }, 2500);
   }, [hydrated]);
 
   // Music follows the setting, and pauses in background.

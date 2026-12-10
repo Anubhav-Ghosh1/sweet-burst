@@ -1,7 +1,9 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import { View } from 'react-native';
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withRepeat, withTiming } from 'react-native-reanimated';
 import Svg, { Circle, Defs, Ellipse, G, Path, RadialGradient, Rect, Stop } from 'react-native-svg';
+
+import { useFocusedLoop } from '@/components/anim/useFocusedLoop';
 
 export function Cloud({ width = 120, opacity = 0.9 }: { width?: number; opacity?: number }) {
   const h = width * 0.55;
@@ -62,9 +64,9 @@ export function WrappedCandy({ size = 56, color = '#8B5CF6' }: { size?: number; 
 /** Wraps children in a gentle infinite bob. */
 export function Floaty({ children, delay = 0, distance = 8, duration = 1800 }: { children: React.ReactNode; delay?: number; distance?: number; duration?: number }) {
   const t = useSharedValue(0);
-  useEffect(() => {
+  useFocusedLoop(t, () => {
     t.value = withDelay(delay, withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.sin) }), -1, true));
-  }, [t, delay, duration]);
+  });
   const style = useAnimatedStyle(() => ({ transform: [{ translateY: -distance * t.value }, { rotate: `${(t.value - 0.5) * 8}deg` }] }));
   return <Animated.View style={style}>{children}</Animated.View>;
 }
@@ -72,9 +74,9 @@ export function Floaty({ children, delay = 0, distance = 8, duration = 1800 }: {
 /** Slow horizontal drift for clouds. */
 export function Drift({ children, range = 30, duration = 6000, style }: { children: React.ReactNode; range?: number; duration?: number; style?: object }) {
   const t = useSharedValue(0);
-  useEffect(() => {
+  useFocusedLoop(t, () => {
     t.value = withRepeat(withTiming(1, { duration, easing: Easing.inOut(Easing.quad) }), -1, true);
-  }, [t, duration]);
+  });
   const anim = useAnimatedStyle(() => ({ transform: [{ translateX: (t.value - 0.5) * range }] }));
   return <Animated.View style={[style, anim]}>{children}</Animated.View>;
 }

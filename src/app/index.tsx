@@ -1,20 +1,20 @@
 import { router } from 'expo-router';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, Text, View } from 'react-native';
 import Animated, {
   Easing,
   FadeInDown,
+  type SharedValue,
   useAnimatedStyle,
   useSharedValue,
-  withDelay,
   withRepeat,
   withSequence,
-  withSpring,
   withTiming,
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AdBanner } from '@/ads';
+import { useFocusedLoop } from '@/components/anim/useFocusedLoop';
 import { playSfx } from '@/audio/sfx';
 import { CandyBall, Cloud, Drift, Floaty, Sparkle, WrappedCandy } from '@/components/map/Decor';
 import { CandyButton, ScreenBackground, TopBar } from '@/components/ui';
@@ -22,28 +22,84 @@ import { getDailyStatus, useGameStore } from '@/store/useGameStore';
 
 const LETTER_COLORS = ['#FFFFFF', '#FFF4E6', '#FFE38A', '#FFFFFF', '#FFF4E6'];
 
-function BouncyWord({ word, baseDelay, size, color }: { word: string; baseDelay: number; size: number; color?: string }) {
+// Intro timing (ms). Both words are driven by ONE clock, so letters can never drift
+// apart even if the UI thread hitches while the screen mounts.
+const LETTER_STAGGER = 55;
+const LETTER_DROP = 650;
+const WORD2_OFFSET = 320;
+const INTRO_TOTAL = WORD2_OFFSET + 4 * LETTER_STAGGER + LETTER_DROP;
+const WAVE_PERIOD = 3400;
+const WAVE_HOP = 520;
+
+function easeOutBack(t: number) {
+  'worklet';
+  const c1 = 1.9;
+  const c3 = c1 + 1;
+  return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2);
+}
+
+function BouncyWord({
+  word,
+  startOffset,
+  indexOffset,
+  size,
+  color,
+  intro,
+  wave,
+}: {
+  word: string;
+  startOffset: number;
+  indexOffset: number;
+  size: number;
+  color?: string;
+  intro: SharedValue<number>;
+  wave: SharedValue<number>;
+}) {
   return (
     <View className="flex-row">
       {word.split('').map((ch, i) => (
-        <BouncyLetter key={i} ch={ch} delay={baseDelay + i * 70} size={size} color={color ?? LETTER_COLORS[i % LETTER_COLORS.length]} />
+        <BouncyLetter
+          key={i}
+          ch={ch}
+          offset={startOffset + i * LETTER_STAGGER}
+          waveIndex={indexOffset + i}
+          size={size}
+          color={color ?? LETTER_COLORS[i % LETTER_COLORS.length]}
+          intro={intro}
+          wave={wave}
+        />
       ))}
     </View>
   );
 }
 
-function BouncyLetter({ ch, delay, size, color }: { ch: string; delay: number; size: number; color: string }) {
-  const y = useSharedValue(-120);
-  const s = useSharedValue(0.3);
-  useEffect(() => {
-    y.value = withDelay(delay, withSpring(0, { damping: 9, stiffness: 160 }));
-    s.value = withDelay(delay, withSpring(1, { damping: 8 }));
-    const loop = setTimeout(() => {
-      y.value = withRepeat(withSequence(withTiming(-8, { duration: 260, easing: Easing.out(Easing.quad) }), withTiming(0, { duration: 260, easing: Easing.in(Easing.quad) }), withTiming(0, { duration: 2600 })), -1);
-    }, delay + 1400);
-    return () => clearTimeout(loop);
-  }, [delay, y, s]);
-  const style = useAnimatedStyle(() => ({ transform: [{ translateY: y.value }, { scale: s.value }] }));
+function BouncyLetter({
+  ch,
+  offset,
+  waveIndex,
+  size,
+  color,
+  intro,
+  wave,
+}: {
+  ch: string;
+  offset: number;
+  waveIndex: number;
+  size: number;
+  color: string;
+  intro: SharedValue<number>;
+  wave: SharedValue<number>;
+}) {
+  const style = useAnimatedStyle(() => {
+    const local = Math.min(1, Math.max(0, (intro.value * INTRO_TOTAL - offset) / LETTER_DROP));
+    const e = easeOutBack(local);
+    const tt = wave.value * WAVE_PERIOD - waveIndex * 90;
+    const hop = tt > 0 && tt < WAVE_HOP ? -8 * Math.sin((Math.PI * tt) / WAVE_HOP) : 0;
+    return {
+      opacity: local > 0 ? 1 : 0,
+      transform: [{ translateY: -120 * (1 - e) + hop }, { scale: 0.3 + 0.7 * e }],
+    };
+  });
   return (
     <Animated.Text
       style={[
@@ -66,9 +122,39 @@ function BouncyLetter({ ch, delay, size, color }: { ch: string; delay: number; s
 
 function Logo() {
   const pulse = useSharedValue(1);
+  const intro = useSharedValue(0);
+  const wave = useSharedValue(0);
+  const [introDone, setIntroDone] = useState(false);
+
+  // Start the intro only after the screen has painted and settled, so the first
+  // letters don't run while the rest of the screen is still mounting.
   useEffect(() => {
+    let raf2 = 0;
+    let t: ReturnType<typeof setTimeout> | undefined;
+    let done: ReturnType<typeof setTimeout> | undefined;
+    const raf1 = requestAnimationFrame(() => {
+      raf2 = requestAnimationFrame(() => {
+        t = setTimeout(() => {
+          intro.value = withTiming(1, { duration: INTRO_TOTAL, easing: Easing.linear });
+          done = setTimeout(() => setIntroDone(true), INTRO_TOTAL + 600);
+        }, 120);
+      });
+    });
+    return () => {
+      cancelAnimationFrame(raf1);
+      cancelAnimationFrame(raf2);
+      if (t) clearTimeout(t);
+      if (done) clearTimeout(done);
+    };
+  }, [intro]);
+
+  useFocusedLoop(pulse, () => {
     pulse.value = withRepeat(withSequence(withTiming(1.04, { duration: 1200 }), withTiming(1, { duration: 1200 })), -1);
-  }, [pulse]);
+  }, true, 1);
+  useFocusedLoop(wave, () => {
+    wave.value = withRepeat(withTiming(1, { duration: WAVE_PERIOD, easing: Easing.linear }), -1);
+  }, introDone);
+
   const style = useAnimatedStyle(() => ({ transform: [{ scale: pulse.value }, { rotate: '-4deg' }] }));
   return (
     <Animated.View style={[{ alignItems: 'center' }, style]}>
@@ -78,9 +164,9 @@ function Logo() {
       <View className="absolute -right-4 top-14">
         <Sparkle size={18} />
       </View>
-      <BouncyWord word="Sweet" baseDelay={150} size={68} />
+      <BouncyWord word="Sweet" startOffset={0} indexOffset={0} size={68} intro={intro} wave={wave} />
       <View className="-mt-4">
-        <BouncyWord word="Burst" baseDelay={550} size={76} color="#FFC83D" />
+        <BouncyWord word="Burst" startOffset={WORD2_OFFSET} indexOffset={5} size={76} color="#FFC83D" intro={intro} wave={wave} />
       </View>
       <View className="mt-1 rounded-full bg-candy-deep/60 px-4 py-1">
         <Text className="text-sm font-candy-black tracking-widest text-white">MATCH · POP · CELEBRATE</Text>
